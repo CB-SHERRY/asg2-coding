@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KindChain ASG2 Audio Visual Prototype</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,900;1,9..144,700;1,9..144,900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="phone-shell" aria-label="KindChain mobile prototype">
+      <header class="app-header">
+        <button class="icon-button" id="profile-shortcut" type="button" aria-label="Open profile">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        </button>
+        <p class="app-header-brand">KindChain</p>
+        <button class="icon-button bell-btn" id="bell-button" type="button" aria-label="Open notifications">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+      </header>
+
+      <!-- HOME SCREEN -->
+      <section class="screen active" id="home-screen" aria-labelledby="home-title">
+        <h2 id="home-title" class="visually-hidden">Volunteer Home</h2>
+        <div class="screen-scroll">
+          <section class="filter-bar" aria-label="Filter activities">
+            <input type="search" id="activity-search" placeholder="Search activities..." aria-label="Search activities" />
+            <div class="chip-row" role="tablist">
+              <button class="chip active" data-filter="all" role="tab" aria-selected="true">All</button>
+              <button class="chip" data-filter="nearby" role="tab" aria-selected="false">Nearby</button>
+              <button class="chip" data-filter="suggested" role="tab" aria-selected="false">Matched</button>
+            </div>
+          </section>
+
+          <section class="content-section" aria-labelledby="suggested-title">
+            <div class="section-heading">
+              <h2 id="suggested-title">From recently joined NGOs:</h2>
+              <span class="section-count" id="suggested-count"></span>
+            </div>
+            <div class="activity-list vertical" id="suggested-list"></div>
+          </section>
+
+          <section class="content-section" aria-labelledby="nearby-title">
+            <div class="section-heading">
+              <h2 id="nearby-title">Suggested activities:</h2>
+              <span class="section-count" id="nearby-count"></span>
+            </div>
+            <div class="carousel-track">
+              <div class="activity-list horizontal" id="nearby-list"></div>
+            </div>
+            <div class="dots" id="suggested-dots" aria-hidden="true"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- DETAIL SCREEN -->
+      <section class="screen" id="detail-screen" aria-labelledby="detail-title">
+        <div class="screen-scroll">
+          <button class="text-button back-arrow" id="back-home-button" type="button">← Activity Details</button>
+          <article class="detail-card">
+            <div class="video-frame">
+              <video id="event-video" controls preload="metadata" poster="" aria-label="NGO promotional video">
+                <source src="assets/event-video.mp4" type="video/mp4" />
+              </video>
+              <div class="video-placeholder" id="video-placeholder">
+                <span class="play-mark" aria-hidden="true">▶</span>
+                <p>NGO promotional video placeholder</p>
+                <small>Replace with assets/event-video.mp4 when a real event video is available.</small>
+              </div>
+            </div>
+
+            <div class="detail-body">
+              <p class="eyebrow" id="detail-ngo"></p>
+              <h2 id="detail-title"></h2>
+              <p class="detail-summary" id="detail-description"></p>
+
+              <dl class="detail-grid">
+                <div>
+                  <dt>Time</dt>
+                  <dd id="detail-time"></dd>
+                </div>
+                <div>
+                  <dt>Location</dt>
+                  <dd id="detail-location"></dd>
+                </div>
+                <div>
+                  <dt>Vacancy</dt>
+                  <dd id="detail-vacancy"></dd>
+                </div>
+                <div>
+                  <dt>Scope</dt>
+                  <dd id="detail-scope"></dd>
+                </div>
+              </dl>
+
+              <button class="primary-button full-width" id="join-button" type="button">Join Activity</button>
+              <p class="status-message" id="join-status" role="status"></p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- PROFILE SCREEN -->
+      <section class="screen" id="profile-screen" aria-labelledby="profile-title">
+        <div class="screen-scroll">
+          <section class="profile-card">
+            <div class="avatar" aria-hidden="true">JM</div>
+            <div>
+              <p class="eyebrow">Student Volunteer</p>
+              <h2 id="profile-title">Lim Jia Mian</h2>
+              <p class="rank">Rank: <strong>1</strong></p>
+              <button class="pill leaderboard" id="leaderboard-btn" type="button" aria-haspopup="dialog">Leaderboard</button>
+            </div>
+          </section>
+
+          <section class="progress-card" id="hours-card" aria-labelledby="progress-title">
+            <div class="section-heading">
+              <h2 id="progress-title">Volunteering Hours</h2>
+              <strong id="hours-label">20 / 40 hours</strong>
+            </div>
+            <div class="progress-track" aria-label="Volunteering hours progress">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <p class="hint-text" id="progress-hint">Complete 40 verified hours to unlock the Community Starter certificate.</p>
+          </section>
+
+          <section class="progress-card" id="donations-card" aria-labelledby="donations-title">
+            <div class="section-heading">
+              <h2 id="donations-title">Total Donations</h2>
+              <strong id="donations-label">RM50 / RM100</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="donations-fill"></div></div>
+            <p class="hint-text" id="donations-hint">Provide RM50 worth of donations to qualify for Super Donor badge.</p>
+            <button class="primary-button donate-btn" id="donate-button" type="button">+ RM10 Donate</button>
+          </section>
+
+          <section class="content-section" aria-labelledby="history-title">
+            <h2 id="history-title">Volunteering &amp; Donation History</h2>
+            <div class="history-list" id="history-list"></div>
+          </section>
+
+          <section class="content-section" aria-labelledby="badges-title">
+            <h2 id="badges-title">Unlocked Badges</h2>
+            <div class="badge-row" id="badge-row"></div>
+          </section>
+
+          <section class="content-section" aria-labelledby="cert-title">
+            <h2 id="cert-title">Certificates Obtained</h2>
+            <div class="badge-row" id="cert-row">
+              <button class="small-badge earned" type="button"
+                data-cert-title="Shelter Cleanup"
+                data-cert-ngo="Supporting Animal Welfare (SAW)"
+                data-cert-date="10 June 2026 · 3 hours contributed">Shelter Cleanup</button>
+              <button class="small-badge earned" type="button"
+                data-cert-title="Food Fund Donation"
+                data-cert-ngo="Food Aid Foundation Malaysia"
+                data-cert-date="1 June 2026 · RM20 donated">Food Fund Donation</button>
+            </div>
+          </section>
+
+          <button class="logout-btn" id="logout-button" type="button">Log out</button>
+        </div>
+      </section>
+
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button class="nav-item" type="button" aria-label="Map">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        </button>
+        <button class="nav-item" type="button" aria-label="Calendar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </button>
+        <button class="nav-item home" data-target="home-screen" type="button" aria-label="Home" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </button>
+        <button class="nav-item" type="button" aria-label="Tasks">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+        <button class="nav-item" data-target="profile-screen" type="button" aria-label="Profile">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+      </nav>
+    </main>
+
+    <!-- BADGE MODAL -->
+    <div class="badge-modal" id="badge-modal" role="dialog" aria-modal="true" aria-labelledby="badge-title">
+      <div class="badge-dialog">
+        <div class="medal" aria-hidden="true">★</div>
+        <p class="eyebrow">Achievement unlocked</p>
+        <h2 id="badge-title">New Badge: First Volunteer</h2>
+        <p id="badge-text">You joined your first verified volunteering activity on KindChain.</p>
+        <button class="primary-button" id="close-badge-button" type="button">Continue</button>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD MODAL -->
+    <div class="badge-modal" id="leaderboard-modal" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
+      <div class="badge-dialog leaderboard-dialog">
+        <p class="eyebrow">Community leaderboard</p>
+        <h2 id="leaderboard-title">Top Volunteers</h2>
+        <ol class="leaderboard-list" id="leaderboard-list"></ol>
+        <button class="primary-button" id="close-leaderboard-button" type="button">Close</button>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS MODAL -->
+    <div class="badge-modal" id="notifications-modal" role="dialog" aria-modal="true" aria-labelledby="notifications-title">
+      <div class="badge-dialog leaderboard-dialog">
+        <p class="eyebrow">Notifications</p>
+        <h2 id="notifications-title">Recent Updates</h2>
+        <ul class="notification-list" id="notification-list"></ul>
+        <button class="primary-button" id="close-notifications-button" type="button">Close</button>
+      </div>
+    </div>
+
+    <!-- CERTIFICATE MODAL -->
+    <div class="badge-modal" id="certificate-modal" role="dialog" aria-modal="true" aria-labelledby="cert-modal-title">
+      <div class="badge-dialog certificate-dialog">
+        <div class="cert-frame">
+          <p class="eyebrow">Certificate of Participation</p>
+          <h2 id="cert-modal-title">This certifies that</h2>
+          <p class="cert-name" id="cert-name">Lim Jia Mian</p>
+          <p class="cert-body">completed <strong id="cert-activity">Shelter Cleanup</strong> with <strong id="cert-ngo">Supporting Animal Welfare (SAW)</strong></p>
+          <p class="cert-date" id="cert-date">10 June 2026 · 3 hours contributed</p>
+          <div class="cert-seal">★ KindChain Verified</div>
+        </div>
+        <button class="primary-button" id="close-certificate-button" type="button">Close</button>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
