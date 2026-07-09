@@ -1,7 +1,7 @@
 const activities = [
   {
     id: "food-aid",
-    category: "suggested",
+    category: "recently-joined",
     ngo: "Food Aid Foundation Malaysia",
     ngoInitials: "FA",
     title: "Food Aid Distribution",
@@ -18,7 +18,7 @@ const activities = [
   },
   {
     id: "elderly-care",
-    category: "suggested",
+    category: "recently-joined",
     ngo: "Community Care Malaysia",
     ngoInitials: "CC",
     title: "Elderly Companionship Visit",
@@ -35,7 +35,7 @@ const activities = [
   },
   {
     id: "river-cleanup",
-    category: "nearby",
+    category: "suggested",
     ngo: "GreenSteps NGO",
     ngoInitials: "GS",
     title: "River Cleanup Challenge",
@@ -52,7 +52,7 @@ const activities = [
   },
   {
     id: "book-drive",
-    category: "nearby",
+    category: "suggested",
     ngo: "TeachForward Malaysia",
     ngoInitials: "TF",
     title: "Children Reading Corner Setup",
@@ -150,7 +150,6 @@ const detailScope = document.querySelector("#detail-scope");
 const joinStatus = document.querySelector("#join-status");
 const hoursLabel = document.querySelector("#hours-label");
 const progressFill = document.querySelector("#progress-fill");
-const progressHint = document.querySelector("#progress-hint");
 const badgeRow = document.querySelector("#badge-row");
 const badgeModal = document.querySelector("#badge-modal");
 const badgeText = document.querySelector("#badge-text");
@@ -204,17 +203,23 @@ function renderActivityList(container, category) {
 }
 
 function renderHome() {
-  const sCount = renderActivityList(suggestedList, "suggested");
-  const nCount = renderActivityList(nearbyList, "nearby");
+  const sCount = renderActivityList(suggestedList, "recently-joined");
+  const nCount = renderActivityList(nearbyList, "suggested");
   suggestedCount.textContent = `${sCount} posts`;
   nearbyCount.textContent = `${nCount} posts`;
   renderDots();
 }
 
 function renderDots() {
-  const cards = document.querySelectorAll("#nearby-list .activity-card");
-  const dotsEl = document.querySelector("#suggested-dots");
-  dotsEl.innerHTML = Array.from({ length: cards.length }, (_, i) =>
+  const recentCards = document.querySelectorAll("#suggested-list .activity-card");
+  const recentDotsEl = document.querySelector("#recently-joined-dots");
+  recentDotsEl.innerHTML = Array.from({ length: recentCards.length }, (_, i) =>
+    `<span class="dot ${i === 0 ? "active" : ""}"></span>`
+  ).join("");
+
+  const suggestedCards = document.querySelectorAll("#nearby-list .activity-card");
+  const suggestedDotsEl = document.querySelector("#suggested-dots");
+  suggestedDotsEl.innerHTML = Array.from({ length: suggestedCards.length }, (_, i) =>
     `<span class="dot ${i === 0 ? "active" : ""}"></span>`
   ).join("");
 }
@@ -284,29 +289,23 @@ function playBadgeSound() {
 
 function updateProgress() {
   const percent = Math.min((state.hoursCompleted / state.targetHours) * 100, 100);
-  hoursLabel.textContent = `${state.hoursCompleted} / ${state.targetHours} hours`;
+  hoursLabel.textContent = `${state.hoursCompleted} hours`;
   progressFill.style.width = `${percent}%`;
-
-  if (state.hoursCompleted >= state.targetHours) {
-    progressHint.textContent = "Target completed. Your certificate is ready to export.";
-  } else {
-    const remaining = state.targetHours - state.hoursCompleted;
-    progressHint.textContent = `${remaining} more verified hours needed to unlock the Community Starter certificate.`;
-  }
 }
 
 function renderDonations() {
   const percent = Math.min((state.donationsMade / state.donationsTarget) * 100, 100);
-  document.querySelector("#donations-label").textContent = `RM${state.donationsMade} / RM${state.donationsTarget}`;
+  document.querySelector("#donations-label").textContent = `RM${state.donationsMade}`;
   document.querySelector("#donations-fill").style.width = `${percent}%`;
 }
 
 function addToHistory(activity, type) {
   const now = new Date();
-  const date =
-    now.toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric" }) +
-    " · " +
-    now.toLocaleTimeString("en-US", { hour: "numeric", hour12: true });
+  const datePart = now.toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const hour = now.getHours();
+  const ampm = hour >= 12 ? "PM" : "AM";
+  const hour12 = hour % 12 || 12;
+  const date = `${datePart} · ${hour12}${ampm}`;
   state.history.unshift({ title: activity.title, type, ngo: activity.ngo, completed: date });
   saveState();
   renderHistory();
@@ -362,19 +361,6 @@ function renderBadges() {
     .join("");
 }
 
-function donate() {
-  state.donationsMade = Math.min(state.donationsMade + 10, state.donationsTarget);
-  addToHistory({ title: "Community Donation", ngo: "KindChain Fund" }, "Donation");
-  renderDonations();
-  saveState();
-  if (state.donationsMade >= state.donationsTarget) {
-    badgeText.textContent = "You unlocked the Super Donor badge!";
-    document.querySelector("#badge-title").textContent = "New Badge: Super Donor";
-    badgeModal.classList.add("active");
-    playBadgeSound();
-  }
-}
-
 function renderLeaderboard() {
   const list = leaderboard
     .map((l) => (l.me ? { ...l, hours: state.hoursCompleted } : l))
@@ -424,8 +410,6 @@ function setupNavigation() {
     badgeModal.classList.remove("active");
     showScreen("profile-screen");
   });
-
-  document.querySelector("#donate-button").addEventListener("click", donate);
 
   document.querySelector("#leaderboard-btn").addEventListener("click", () => {
     renderLeaderboard();
@@ -481,9 +465,13 @@ function setupNavigation() {
     renderHome();
   });
 
-  document.querySelector(".carousel-track").addEventListener("scroll", (e) => {
-    const idx = Math.round(e.target.scrollLeft / e.target.offsetWidth);
-    document.querySelectorAll("#suggested-dots .dot").forEach((d, i) => d.classList.toggle("active", i === idx));
+  document.querySelectorAll(".carousel-track").forEach((track) => {
+    track.addEventListener("scroll", (e) => {
+      const idx = Math.round(e.target.scrollLeft / e.target.offsetWidth);
+      const listId = e.target.querySelector(".activity-list")?.id;
+      const dotsId = listId === "suggested-list" ? "#recently-joined-dots" : "#suggested-dots";
+      document.querySelectorAll(`${dotsId} .dot`).forEach((d, i) => d.classList.toggle("active", i === idx));
+    });
   });
 }
 
