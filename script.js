@@ -476,6 +476,18 @@ function setupNavigation() {
 }
 
 function setupVideoPlaceholder() {
+  if (eventVideo.readyState >= 1) {
+    videoPlaceholder.classList.add("hidden");
+  }
+
+  eventVideo.addEventListener("loadedmetadata", () => {
+    videoPlaceholder.classList.add("hidden");
+  });
+
+  eventVideo.addEventListener("canplay", () => {
+    videoPlaceholder.classList.add("hidden");
+  });
+
   eventVideo.addEventListener("loadeddata", () => {
     videoPlaceholder.classList.add("hidden");
   });
